@@ -168,6 +168,14 @@ quizListContainer.addEventListener('click', (event) => {
         showView(viewEditor);
     }
 
+    // Проходження квізу
+    if (clickedBtn.classList.contains('btn-play')) {
+        const quizToPlay = getQuizzes().find((quiz) => quiz.id === quizId);
+        if (!quizToPlay) return;
+
+        startQuiz(quizToPlay);
+    }
+
 });
 
 
@@ -298,3 +306,61 @@ quizEditorForm.addEventListener('submit', (event) => {
     renderQuizzes(currentQuizzes);
     showView(viewHome);
 });
+
+// Play quiz 
+const playQuizTitle = document.getElementById('play-quiz-title');
+const playProgress = document.getElementById('play-progress');
+const playQuestionText = document.getElementById('play-question-text');
+const playOptionsContainer = document.getElementById('play-options-container');
+
+let currentQuiz = null;
+let currentQuestionIndex = 0;
+let score = 0;
+
+function startQuiz(quiz) {
+  currentQuiz = quiz;
+  currentQuestionIndex = 0;
+  score = 0;
+
+  playQuizTitle.textContent = quiz.title;
+  showView(viewPlay);
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const question = currentQuiz.questions[currentQuestionIndex];
+  playProgress.textContent = `Питання ${currentQuestionIndex + 1} з ${currentQuiz.questions.length}`;
+  playQuestionText.textContent = question.text;
+  playOptionsContainer.innerHTML = '';
+
+  question.options.forEach((optionText, index) => {
+    const optionBtn = document.createElement('button');
+    optionBtn.type = 'button';
+    optionBtn.className = 'btn option-btn';
+    optionBtn.textContent = optionText;
+
+    optionBtn.addEventListener('click', () => {
+      if (index === question.correctIndex) {
+        score++;
+      }
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < currentQuiz.questions.length) {
+        renderCurrentQuestion();
+      } else {
+        showQuizResult();
+      }
+    });
+
+    playOptionsContainer.appendChild(optionBtn);
+  });
+}
+
+function showQuizResult() {
+  const resultScore = document.getElementById('result-score');
+  if (resultScore) {
+    resultScore.textContent = `${score} з ${currentQuiz.questions.length}`;
+  }
+  showView(viewResult);
+}
