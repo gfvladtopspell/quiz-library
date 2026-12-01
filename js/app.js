@@ -15,6 +15,10 @@ const btnBackHomeFromEditor = document.getElementById('btn-back-home');
 const btnQuitQuiz = document.getElementById('btn-quit-quiz');
 const btnBackHomeFromResult = document.getElementById('btn-result-home');
 
+// Card local storage constants
+const quizListContainer = document.getElementById('quiz-list');
+const quizzesCount = document.getElementById('quizzes-count');
+
 // Start view settings
 function showView(targetView) {
   for (const selections of viewSections) {
@@ -67,3 +71,49 @@ btnQuitQuiz.addEventListener('click', () => {
 btnBackHomeFromResult.addEventListener('click', () => {
     showView(viewHome);
 })
+
+// render cards
+
+function renderQuizzes(quizzesList) { 
+    quizListContainer.innerHTML = '';
+    quizzesCount.textContent = quizzesList.length;
+
+    // Перевірка наявності квізів у списку
+    if (quizzesList.length === 0) { 
+        quizListContainer.innerHTML = `
+        <div class="empty-state">
+        <p>Квізів не знайдено. Спробуй змінити запит або створи новий квіз!</p>
+        </div>`;
+        return;
+    }
+
+    // Створення карток квізів
+    for (const quiz of quizzesList) {
+    const card = document.createElement('article');
+    card.className = 'quiz-card';
+
+    // Оформлення картки
+    card.innerHTML = `
+      <div class="card-cover">
+        <img src="${quiz.image}" alt="${quiz.title}">
+        <span class="questions-badge">${quiz.questions.length} питань</span>
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="quiz-tag">Вікторина</span>
+        </div>
+        <h3 class="quiz-title">${quiz.title}</h3>
+        <p class="quiz-desc">${quiz.description}</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-play" data-id="${quiz.id}">▶ Пройти</button>
+          <button type="button" class="btn btn-edit" data-id="${quiz.id}" title="Редагувати">✏️</button>
+          <button type="button" class="btn btn-danger" data-id="${quiz.id}" title="Видалити">🗑️</button>
+        </div>
+      </div>
+    `;
+
+    quizListContainer.appendChild(card);
+  }
+}
+
+renderQuizzes(getQuizzes());
