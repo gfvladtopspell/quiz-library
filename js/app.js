@@ -117,3 +117,14 @@ function renderQuizzes(quizzesList) {
 }
 
 renderQuizzes(getQuizzes());
+
+//Search functionality
+const searchInput = document.getElementById('search-quiz-input');
+
+searchInput.addEventListener('input', () => { 
+    const query = searchInput.value.toLowerCase().trim();
+    const filteredQuizzes = getQuizzes().filter((quiz) =>
+        quiz.title.toLowerCase().includes(query)
+    );
+    renderQuizzes(filteredQuizzes);
+});
