@@ -48,10 +48,13 @@ themeToggle.addEventListener('change', () => {
 
 // Main navigation buttons
 // Open editor view
-btnCreateQuiz.addEventListener('click', () => { 
-    showView(viewEditor);
-})
-
+btnCreateQuiz.addEventListener('click', () => {
+  quizEditorForm.reset();
+  questionsContainer.innerHTML = '';
+  editorHeading.textContent = 'Створити новий квіз';
+  addQuestionBlock();
+  showView(viewEditor);
+});
 // Go to main page from other views
 btnLogo.addEventListener('click', () => {
     showView(viewHome);
@@ -130,7 +133,7 @@ searchInput.addEventListener('input', () => {
 });
 
 //Delete quiz card
-quizListContainer.addEventListener('click', (event) => { 
+quizListContainer.addEventListener('click', (event) => {
     // Перевірка чи клік по кнопці delete
     const clickedBtn = event.target.closest('button');
     if (!clickedBtn) return;
@@ -143,4 +146,70 @@ quizListContainer.addEventListener('click', (event) => {
         saveQuizzes(updatedQuizzes);
         renderQuizzes(updatedQuizzes);
     }
-})
+});
+
+
+// Constants for create modal window
+// Constants for quiz editor
+const editorHeading = document.getElementById('editor-heading');
+const quizEditorForm = document.getElementById('quiz-editor-form');
+const quizTitleInput = document.getElementById('quiz-title-input');
+const quizDescInput = document.getElementById('quiz-desc-input');
+const quizImageInput = document.getElementById('quiz-image-input');
+const questionsContainer = document.getElementById('questions-container');
+const btnAddQuestion = document.getElementById('btn-add-question');
+
+// Функція створення одного блоку питання в DOM
+function addQuestionBlock(questionData = null) {
+  const questionIndex = questionsContainer.children.length;
+  const questionBlock = document.createElement('div');
+  questionBlock.className = 'panel-box question-block';
+
+  const questionText = questionData ? questionData.text : '';
+  const options = questionData ? questionData.options : ['', '', '', ''];
+  const correctIndex = questionData ? questionData.correctIndex : 0;
+
+  questionBlock.innerHTML = `
+    <div class="question-block-header">
+      <span class="question-number">Питання #${questionIndex + 1}</span>
+      <button type="button" class="btn-icon-danger btn-remove-question">✕ Видалити питання</button>
+    </div>
+
+    <div class="form-group">
+      <label>Текст питання *</label>
+      <input type="text" class="question-text-input" placeholder="Введіть питання..." value="${questionText}" required>
+    </div>
+
+    <p class="options-hint">Позначте кружечком правильний варіант відповіді:</p>
+    <div class="options-list">
+      ${[0, 1, 2, 3].map((optIdx) => `
+        <div class="option-edit-row">
+          <input type="radio" name="correct-${questionIndex}" value="${optIdx}" ${correctIndex === optIdx ? 'checked' : ''}>
+          <input type="text" class="option-text-input" placeholder="Варіант ${optIdx + 1}" value="${options[optIdx] || ''}" required>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  questionsContainer.appendChild(questionBlock);
+}
+
+// add unique question
+btnAddQuestion.addEventListener('click', () => {
+  addQuestionBlock();
+});
+
+// delete question block
+questionsContainer.addEventListener('click', (event) => {
+  const removeBtn = event.target.closest('.btn-remove-question');
+  if (!removeBtn) return;
+
+  // Залишаємо мінімум 1 питання
+  if (questionsContainer.children.length > 1) {
+    removeBtn.closest('.question-block').remove();
+    // Оновлюємо номери питань якщо було видалено не по порядку
+    Array.from(questionsContainer.children).forEach((block, idx) => {
+      block.querySelector('.question-number').textContent = `Питання #${idx + 1}`;
+    });
+  }
+});
