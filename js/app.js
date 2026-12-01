@@ -49,6 +49,7 @@ themeToggle.addEventListener('change', () => {
 // Main navigation buttons
 // Open editor view
 btnCreateQuiz.addEventListener('click', () => {
+  editingQuizId = null;
   quizEditorForm.reset();
   questionsContainer.innerHTML = '';
   editorHeading.textContent = 'Створити новий квіз';
@@ -146,6 +147,27 @@ quizListContainer.addEventListener('click', (event) => {
         saveQuizzes(updatedQuizzes);
         renderQuizzes(updatedQuizzes);
     }
+
+    // Редагування квізу
+    if (clickedBtn.classList.contains('btn-edit')) {
+        const quizToEdit = getQuizzes().find((quiz) => quiz.id === quizId);
+        if (!quizToEdit) return;
+
+        editingQuizId = quizToEdit.id;
+        editorHeading.textContent = 'Редагувати квіз';
+
+        quizTitleInput.value = quizToEdit.title;
+        quizDescInput.value = quizToEdit.description;
+        quizImageInput.value = quizToEdit.image;
+
+        questionsContainer.innerHTML = '';
+        for (const question of quizToEdit.questions) {
+          addQuestionBlock(question);
+        }
+
+        showView(viewEditor);
+    }
+
 });
 
 
@@ -158,6 +180,8 @@ const quizDescInput = document.getElementById('quiz-desc-input');
 const quizImageInput = document.getElementById('quiz-image-input');
 const questionsContainer = document.getElementById('questions-container');
 const btnAddQuestion = document.getElementById('btn-add-question');
+
+let editingQuizId = null;
 
 // Функція створення одного блоку питання в DOM
 function addQuestionBlock(questionData = null) {
@@ -215,6 +239,7 @@ questionsContainer.addEventListener('click', (event) => {
 });
 
 // Save quiz to localStorage
+// Save quiz to localStorage
 quizEditorForm.addEventListener('submit', (event) => {
   // Зупиняємо перезавантаження сторінки браузером
   event.preventDefault();
@@ -247,20 +272,29 @@ quizEditorForm.addEventListener('submit', (event) => {
     });
   }
 
-  // Формуємо готовий об'єкт квізу
-  const newQuiz = {
-    id: 'quiz-' + Date.now(),
-    title: quizTitleInput.value.trim(),
-    description: quizDescInput.value.trim() || 'Опис відсутній',
-    image: quizImageInput.value.trim() || './assets/images/card-image.png',
-    questions: questions,
-  };
-
-  // Додаємо новий квіз до списку
-  const currentQuizzes = getQuizzes();
-  currentQuizzes.push(newQuiz);
-  saveQuizzes(currentQuizzes);
-
-  renderQuizzes(currentQuizzes);
-  showView(viewHome);
+    // Формуємо об'єкт квізу (зберігаємо старий id при редагуванні або генеруємо новий)
+    const quizData = {
+      id: editingQuizId ? editingQuizId : 'quiz-' + Date.now(),
+      title: quizTitleInput.value.trim(),
+      description: quizDescInput.value.trim() || 'Опис відсутній',
+      image: quizImageInput.value.trim() || './assets/images/card-image.png',
+      questions: questions,
+    };
+  
+    // Оновлюємо існуючий квіз або додаємо новий у список
+    let currentQuizzes = getQuizzes();
+  
+    if (editingQuizId) {
+      currentQuizzes = currentQuizzes.map((quiz) =>
+        quiz.id === editingQuizId ? quizData : quiz
+      );
+      editingQuizId = null;
+    } else {
+      currentQuizzes.push(quizData);
+    }
+  
+    // Зберігаємо в localStorage перемальовуємо картки та повертаємося на головну
+    saveQuizzes(currentQuizzes);
+    renderQuizzes(currentQuizzes);
+    showView(viewHome);
 });
