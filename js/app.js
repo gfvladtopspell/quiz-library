@@ -27,16 +27,20 @@ showView(viewHome);
 // Theme toggle
 const themeToggle = document.getElementById('theme-toggle');
 
+if (getSavedTheme() === 'dark') {
+  document.body.classList.add('dark-theme');
+  themeToggle.checked = true;
+}
+
 themeToggle.addEventListener('change', () => {
-    if (getSavedTheme() === 'dark') { 
-        document.body.classList.add('dark-theme');
-        themeToggle.checked = true;
-        saveTheme('dark');
-    } else {
-        document.body.classList.remove('dark-theme');
-        saveTheme('light');
-    }
-})
+  if (themeToggle.checked) {
+    document.body.classList.add('dark-theme');
+    saveTheme('dark');
+  } else {
+    document.body.classList.remove('dark-theme');
+    saveTheme('light');
+  }
+});
 
 // Main navigation buttons
 // Open editor view
