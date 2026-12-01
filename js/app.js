@@ -128,3 +128,19 @@ searchInput.addEventListener('input', () => {
     );
     renderQuizzes(filteredQuizzes);
 });
+
+//Delete quiz card
+quizListContainer.addEventListener('click', (event) => { 
+    // Перевірка чи клік по кнопці delete
+    const clickedBtn = event.target.closest('button');
+    if (!clickedBtn) return;
+
+    const quizId = clickedBtn.dataset.id; // Беремоо id видаленого квізу
+
+    // Видалення квізу
+    if (clickedBtn.classList.contains('btn-danger')) {
+        const updatedQuizzes = getQuizzes().filter((quiz) => quiz.id !== quizId);
+        saveQuizzes(updatedQuizzes);
+        renderQuizzes(updatedQuizzes);
+    }
+})
