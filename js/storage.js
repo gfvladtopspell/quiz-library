@@ -1,0 +1,59 @@
+'use strict';
+
+// Ключі
+const QUIZZES_KEY = 'quizspark_quizzes';
+const THEME_KEY = 'quizspark_theme';
+
+// Стартовий квіз
+const START_QUIZ = {
+  id: 'demo-1',
+  isDemo: true,
+  title: 'Наскільки добре знаєш My Little Pony',
+  description: 'Перевір свої знання про поні із My Little Pony',
+  image: './assets/images/card-image.png',
+  questions: [
+    {
+      text: 'Скільки головних поні в My Little Pony?',
+      options: ['3', '4', '5', '6'],
+      correctIndex: 3
+    },
+    {
+      text: 'Як звати рожеву поні із веселкою?',
+      options: ['Twilight Sparkle', 'Rainbow Dash', 'Fluttershy', 'Rarity'],
+      correctIndex: 1
+    },
+    {
+      text: 'Коли у світ вийшов My Little Pony?',
+      options: ['2003', '2004', '2005', '2006'],
+      correctIndex: 1
+    }
+  ]
+};
+
+// Збереження масиву квізів
+function saveQuizzes(quizzesArray) {
+  const jsonString = JSON.stringify(quizzesArray);
+  localStorage.setItem(QUIZZES_KEY, jsonString);
+}
+
+// Отримання списку квізів
+function getQuizzes() {
+  const raw = localStorage.getItem(QUIZZES_KEY);
+
+  if (!raw) {
+    saveQuizzes([START_QUIZ]);
+    return [START_QUIZ];
+  }
+
+  return JSON.parse(raw);
+}
+
+// Збереження теми
+function saveTheme(theme) {
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+// Отримання теми
+function getSavedTheme() {
+  return localStorage.getItem(THEME_KEY) || 'light';
+}
