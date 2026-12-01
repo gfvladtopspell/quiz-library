@@ -213,3 +213,54 @@ questionsContainer.addEventListener('click', (event) => {
     });
   }
 });
+
+// Save quiz to localStorage
+quizEditorForm.addEventListener('submit', (event) => {
+  // Зупиняємо перезавантаження сторінки браузером
+  event.preventDefault();
+
+  // Збираємо питання та варіанти відповідей з усіх блоків у конструкторі
+  const questions = [];
+  const questionBlocks = questionsContainer.querySelectorAll('.question-block');
+
+  for (const block of questionBlocks) {
+    const questionText = block.querySelector('.question-text-input').value.trim();
+    const optionRows = block.querySelectorAll('.option-edit-row');
+
+    const options = [];
+    let correctIndex = 0;
+
+    optionRows.forEach((row, index) => {
+      const optionText = row.querySelector('.option-text-input').value.trim();
+      const isChecked = row.querySelector('input[type="radio"]').checked;
+
+      options.push(optionText);
+      if (isChecked) {
+        correctIndex = index;
+      }
+    });
+
+    questions.push({
+      text: questionText,
+      options: options,
+      correctIndex: correctIndex,
+    });
+  }
+
+  // Формуємо готовий об'єкт квізу
+  const newQuiz = {
+    id: 'quiz-' + Date.now(),
+    title: quizTitleInput.value.trim(),
+    description: quizDescInput.value.trim() || 'Опис відсутній',
+    image: quizImageInput.value.trim() || './assets/images/card-image.png',
+    questions: questions,
+  };
+
+  // Додаємо новий квіз до списку
+  const currentQuizzes = getQuizzes();
+  currentQuizzes.push(newQuiz);
+  saveQuizzes(currentQuizzes);
+
+  renderQuizzes(currentQuizzes);
+  showView(viewHome);
+});
