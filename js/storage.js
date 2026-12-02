@@ -13,18 +13,18 @@ const START_QUIZ = {
   image: './assets/images/card-image.png',
   questions: [
     {
-      text: 'Скільки головних поні в My Little Pony?',
+      text: 'Скільки головних поні в My Little Pony було на початку?',
       options: ['3', '4', '5', '6'],
-      correctIndex: 3
+      correctIndex: 2
     },
     {
-      text: 'Як звати рожеву поні із веселкою?',
+      text: 'Як звати блакитну поні із веселкою?',
       options: ['Twilight Sparkle', 'Rainbow Dash', 'Fluttershy', 'Rarity'],
       correctIndex: 1
     },
     {
       text: 'Коли у світ вийшов My Little Pony?',
-      options: ['2003', '2004', '2005', '2006'],
+      options: ['1983', '1984', '1992', '2006'],
       correctIndex: 1
     }
   ]
