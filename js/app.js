@@ -1,25 +1,32 @@
 'use strict';
 
-// DOM elements
-// Views constants
+// ==========================================
+// Views constants from DOM
+// ==========================================
 const viewHome = document.getElementById('view-home');
 const viewEditor = document.getElementById('view-editor');
 const viewPlay = document.getElementById('view-play');
 const viewResult = document.getElementById('view-result');
 const viewSections = document.querySelectorAll('.view-section');
 
-// Buttons constants
+// ==========================================
+// Buttons constants from DOM
+// ==========================================
 const btnCreateQuiz = document.getElementById('btn-go-create');
 const btnLogo = document.getElementById('logo-btn');
 const btnBackHomeFromEditor = document.getElementById('btn-back-home');
 const btnQuitQuiz = document.getElementById('btn-quit-quiz');
 const btnBackHomeFromResult = document.getElementById('btn-result-home');
 
-// Card local storage constants
+// ==========================================
+// Home view elements constants
+// ==========================================
 const quizListContainer = document.getElementById('quiz-list');
 const quizzesCount = document.getElementById('quizzes-count');
 
-// Start view settings
+// ==========================================
+// View switching and initial view setup
+// ==========================================
 function showView(targetView) {
   for (const selections of viewSections) {
       selections.classList.add('hidden');
@@ -28,7 +35,9 @@ function showView(targetView) {
 }
 showView(viewHome);
 
+// ==========================================
 // Theme toggle
+// ==========================================
 const themeToggle = document.getElementById('theme-toggle');
 
 if (getSavedTheme() === 'dark') {
@@ -46,8 +55,9 @@ themeToggle.addEventListener('change', () => {
   }
 });
 
-// Main navigation buttons
-// Open editor view
+// ==========================================
+// Open editor view to create a new quiz
+// ==========================================
 btnCreateQuiz.addEventListener('click', () => {
   editingQuizId = null;
   quizEditorForm.reset();
@@ -56,33 +66,44 @@ btnCreateQuiz.addEventListener('click', () => {
   addQuestionBlock();
   showView(viewEditor);
 });
-// Go to main page from other views
+
+// ==========================================
+// Go to main page from header logo
+// ==========================================
 btnLogo.addEventListener('click', () => {
     showView(viewHome);
 })
-
+// ==========================================
 // Go to main page from editor view
+// ==========================================
 btnBackHomeFromEditor.addEventListener('click', () => {
     showView(viewHome);
 })
 
-// Go to main page from quiz
+// ==========================================
+// Go to main page from quiz view
+// ==========================================
 btnQuitQuiz.addEventListener('click', () => {
     showView(viewHome);
 })
 
+// ==========================================
 // Go to main page from result view
+// ==========================================
 btnBackHomeFromResult.addEventListener('click', () => {
     showView(viewHome);
 })
 
-// render cards
-
+// ==========================================
+// Rendering quiz cards
+// ==========================================
 function renderQuizzes(quizzesList) { 
     quizListContainer.innerHTML = '';
     quizzesCount.textContent = quizzesList.length;
 
-    // Перевірка наявності квізів у списку
+  // ==========================================
+  // Перевірка наявності квізів у списку
+  // ==========================================
     if (quizzesList.length === 0) { 
         quizListContainer.innerHTML = `
         <div class="empty-state">
@@ -91,12 +112,16 @@ function renderQuizzes(quizzesList) {
         return;
     }
 
-    // Створення карток квізів
+  // ==========================================
+  // Створення карток квізів
+  // ==========================================
     for (const quiz of quizzesList) {
     const card = document.createElement('article');
     card.className = 'quiz-card';
 
-    // Оформлення картки
+      // ==========================================
+      // Оформлення картки
+      // ==========================================
     card.innerHTML = `
       <div class="card-cover">
         <img src="${quiz.image}" alt="${quiz.title}">
@@ -122,7 +147,9 @@ function renderQuizzes(quizzesList) {
 
 renderQuizzes(getQuizzes());
 
-//Search functionality
+// ==========================================
+// Search functionality
+// ==========================================
 const searchInput = document.getElementById('search-quiz-input');
 
 searchInput.addEventListener('input', () => { 
@@ -133,22 +160,30 @@ searchInput.addEventListener('input', () => {
     renderQuizzes(filteredQuizzes);
 });
 
-//Delete quiz card
+// ==========================================
+// Quiz card actions (play, edit, delete)
+// ==========================================
 quizListContainer.addEventListener('click', (event) => {
-    // Перевірка чи клік по кнопці delete
+  // ==========================================
+  // Перевірка, чи був клік по кнопці всередині картки
+  // ==========================================
     const clickedBtn = event.target.closest('button');
     if (!clickedBtn) return;
 
-    const quizId = clickedBtn.dataset.id; // Беремоо id видаленого квізу
+    const quizId = clickedBtn.dataset.id; // Беремо id обраного квізу
 
-    // Видалення квізу
+  // ==========================================
+  // Видалення квізу
+  // ==========================================
     if (clickedBtn.classList.contains('btn-danger')) {
         const updatedQuizzes = getQuizzes().filter((quiz) => quiz.id !== quizId);
         saveQuizzes(updatedQuizzes);
         renderQuizzes(updatedQuizzes);
     }
 
-    // Редагування квізу
+  // ==========================================
+  // Редагування квізу
+  // ==========================================
     if (clickedBtn.classList.contains('btn-edit')) {
         const quizToEdit = getQuizzes().find((quiz) => quiz.id === quizId);
         if (!quizToEdit) return;
@@ -168,7 +203,9 @@ quizListContainer.addEventListener('click', (event) => {
         showView(viewEditor);
     }
 
-    // Проходження квізу
+  // ==========================================
+  // Проходження квізу
+  // ==========================================
     if (clickedBtn.classList.contains('btn-play')) {
         const quizToPlay = getQuizzes().find((quiz) => quiz.id === quizId);
         if (!quizToPlay) return;
@@ -179,8 +216,9 @@ quizListContainer.addEventListener('click', (event) => {
 });
 
 
-// Constants for create modal window
+// ==========================================
 // Constants for quiz editor
+// ==========================================
 const editorHeading = document.getElementById('editor-heading');
 const quizEditorForm = document.getElementById('quiz-editor-form');
 const quizTitleInput = document.getElementById('quiz-title-input');
@@ -191,7 +229,9 @@ const btnAddQuestion = document.getElementById('btn-add-question');
 
 let editingQuizId = null;
 
+// ==========================================
 // Функція створення одного блоку питання в DOM
+// ==========================================
 function addQuestionBlock(questionData = null) {
   const questionIndex = questionsContainer.children.length;
   const questionBlock = document.createElement('div');
@@ -226,33 +266,47 @@ function addQuestionBlock(questionData = null) {
   questionsContainer.appendChild(questionBlock);
 }
 
-// add unique question
+// ==========================================
+// Add new question block
+// ==========================================
 btnAddQuestion.addEventListener('click', () => {
   addQuestionBlock();
 });
 
-// delete question block
+// ==========================================
+// Delete question block
+// ==========================================
 questionsContainer.addEventListener('click', (event) => {
   const removeBtn = event.target.closest('.btn-remove-question');
   if (!removeBtn) return;
 
+  // ==========================================
   // Залишаємо мінімум 1 питання
+  // ==========================================
   if (questionsContainer.children.length > 1) {
     removeBtn.closest('.question-block').remove();
-    // Оновлюємо номери питань якщо було видалено не по порядку
+
+    // ==========================================
+    // Оновлюємо номери питань, якщо було видалено не по порядку
+    // ==========================================
     Array.from(questionsContainer.children).forEach((block, idx) => {
       block.querySelector('.question-number').textContent = `Питання #${idx + 1}`;
     });
   }
 });
 
+// ==========================================
 // Save quiz to localStorage
-// Save quiz to localStorage
+// ==========================================
 quizEditorForm.addEventListener('submit', (event) => {
+  // ==========================================
   // Зупиняємо перезавантаження сторінки браузером
+  // ==========================================
   event.preventDefault();
 
+  // ==========================================
   // Збираємо питання та варіанти відповідей з усіх блоків у конструкторі
+  // ==========================================
   const questions = [];
   const questionBlocks = questionsContainer.querySelectorAll('.question-block');
 
@@ -280,7 +334,9 @@ quizEditorForm.addEventListener('submit', (event) => {
     });
   }
 
-    // Формуємо об'єкт квізу (зберігаємо старий id при редагуванні або генеруємо новий)
+  // ==========================================
+  // Формуємо об'єкт квізу (зберігаємо старий id при редагуванні або генеруємо новий)
+  // ==========================================
     const quizData = {
       id: editingQuizId ? editingQuizId : 'quiz-' + Date.now(),
       title: quizTitleInput.value.trim(),
@@ -289,7 +345,9 @@ quizEditorForm.addEventListener('submit', (event) => {
       questions: questions,
     };
   
-    // Оновлюємо існуючий квіз або додаємо новий у список
+  // ==========================================
+  // Оновлюємо існуючий квіз або додаємо новий у список
+  // ==========================================
     let currentQuizzes = getQuizzes();
   
     if (editingQuizId) {
@@ -301,13 +359,17 @@ quizEditorForm.addEventListener('submit', (event) => {
       currentQuizzes.push(quizData);
     }
   
-    // Зберігаємо в localStorage перемальовуємо картки та повертаємося на головну
+  // ==========================================
+  // Зберігаємо в localStorage, перемальовуємо картки та повертаємося на головну
+  // ==========================================
     saveQuizzes(currentQuizzes);
     renderQuizzes(currentQuizzes);
     showView(viewHome);
 });
 
-// Play quiz 
+// ==========================================
+// Play quiz
+// ==========================================
 const playQuizTitle = document.getElementById('play-quiz-title');
 const playProgressText = document.getElementById('play-progress-text');
 const playProgressFill = document.getElementById('play-progress-fill');
@@ -337,19 +399,25 @@ function renderCurrentQuestion() {
   const totalQuestions = currentQuiz.questions.length;
   selectedOptionIndex = null;
 
+  // ==========================================
   // Оновлюємо текст та смужку прогресу
+  // ==========================================
   playProgressText.textContent = `Питання ${currentQuestionIndex + 1} з ${totalQuestions}`;
   const progressPercent = ((currentQuestionIndex + 1) / totalQuestions) * 100;
   playProgressFill.style.width = `${progressPercent}%`;
 
+  // ==========================================
   // Текст питання та текст кнопки далі
+  // ==========================================
   playQuestionText.textContent = question.text;
   btnNextQuestion.textContent =
     currentQuestionIndex === totalQuestions - 1
       ? 'Завершити квіз ✓'
       : 'Наступне питання →';
 
+  // ==========================================
   // Відмальовуємо варіанти відповідей
+  // ==========================================
   playOptionsContainer.innerHTML = '';
 
   question.options.forEach((optionText, index) => {
@@ -359,7 +427,9 @@ function renderCurrentQuestion() {
     optionBtn.textContent = optionText;
 
     optionBtn.addEventListener('click', () => {
+      // ==========================================
       // Знімаємо виділення з інших кнопок і підсвічуємо обрану
+      // ==========================================
       const allOptions = playOptionsContainer.querySelectorAll('.option-btn');
       allOptions.forEach((btn) => btn.classList.remove('selected'));
       optionBtn.classList.add('selected');
@@ -372,7 +442,9 @@ function renderCurrentQuestion() {
 }
 
 btnNextQuestion.addEventListener('click', () => {
+  // ==========================================
   // Не пускаємо далі, якщо користувач не обрав жодного варіанта
+  // ==========================================
   if (selectedOptionIndex === null) return;
 
   const currentQuestion = currentQuiz.questions[currentQuestionIndex];

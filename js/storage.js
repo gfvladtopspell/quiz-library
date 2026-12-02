@@ -1,10 +1,14 @@
 'use strict';
 
+// ==========================================
 // Ключі
+// ==========================================
 const QUIZZES_KEY = 'quizspark_quizzes';
 const THEME_KEY = 'quizspark_theme';
 
+// ==========================================
 // Стартовий квіз
+// ==========================================
 const START_QUIZ = {
   id: 'demo-1',
   isDemo: true,
@@ -30,13 +34,17 @@ const START_QUIZ = {
   ]
 };
 
-// Збереження масиву квізів
+// ==========================================
+// Збереження масиву квізів до localstorage
+// ==========================================
 function saveQuizzes(quizzesArray) {
   const jsonString = JSON.stringify(quizzesArray);
   localStorage.setItem(QUIZZES_KEY, jsonString);
 }
 
-// Отримання списку квізів
+// ==========================================
+// Отримання списку квізів із localstorage
+// ==========================================
 function getQuizzes() {
   const raw = localStorage.getItem(QUIZZES_KEY);
 
@@ -48,12 +56,16 @@ function getQuizzes() {
   return JSON.parse(raw);
 }
 
-// Збереження теми
+// ==========================================
+// Збереження теми до localstorage
+// ==========================================
 function saveTheme(theme) {
   localStorage.setItem(THEME_KEY, theme);
 }
 
-// Отримання теми
+// ==========================================
+// Отримання теми із localstorage
+// ==========================================
 function getSavedTheme() {
   return localStorage.getItem(THEME_KEY) || 'light';
 }
