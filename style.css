@@ -132,6 +132,9 @@ body {
 }
 
 .theme-emoji {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-main);
     font-size: 16px;
     line-height: 1;
     user-select: none;
@@ -297,6 +300,8 @@ body {
 }
 
 .search-icon {
+    display: inline-flex;
+    align-items: center;
     position: absolute;
     left: 16px;
     top: 50%;
