@@ -4,6 +4,7 @@ import { getQuizzes, saveTheme, getSavedTheme } from './storage.js';
 import { renderQuizzes, initHome } from './home.js';
 import { setupCreateEditor, setupEditEditor, initEditor } from './editor.js';
 import { startQuiz, initPlay } from './play.js';
+import { navigateTo, initRouter } from './router.js';
 
 // ==========================================
 // Views constants from DOM
@@ -23,8 +24,10 @@ const btnBackHomeFromEditor = document.getElementById('btn-back-home');
 const btnQuitQuiz = document.getElementById('btn-quit-quiz');
 const btnBackHomeFromResult = document.getElementById('btn-result-home');
 
+let isResultReady = false;
+
 // ==========================================
-// View switching and initial view setup
+// View switching
 // ==========================================
 function showView(targetView) {
   for (const selections of viewSections) {
@@ -54,39 +57,26 @@ themeToggle.addEventListener('change', () => {
 });
 
 // ==========================================
-// Open editor view to create a new quiz
+// Navigation buttons events
 // ==========================================
 btnCreateQuiz.addEventListener('click', () => {
-  setupCreateEditor();
-  showView(viewEditor);
+  navigateTo('#/create');
 });
 
-// ==========================================
-// Go to main page from header logo
-// ==========================================
 btnLogo.addEventListener('click', () => {
-  showView(viewHome);
+  navigateTo('#/');
 });
 
-// ==========================================
-// Go to main page from editor view
-// ==========================================
 btnBackHomeFromEditor.addEventListener('click', () => {
-  showView(viewHome);
+  navigateTo('#/');
 });
 
-// ==========================================
-// Go to main page from quiz view
-// ==========================================
 btnQuitQuiz.addEventListener('click', () => {
-  showView(viewHome);
+  navigateTo('#/');
 });
 
-// ==========================================
-// Go to main page from result view
-// ==========================================
 btnBackHomeFromResult.addEventListener('click', () => {
-  showView(viewHome);
+  navigateTo('#/');
 });
 
 // ==========================================
@@ -94,19 +84,16 @@ btnBackHomeFromResult.addEventListener('click', () => {
 // ==========================================
 initHome({
   onEditQuiz: (quizToEdit) => {
-    setupEditEditor(quizToEdit);
-    showView(viewEditor);
+    navigateTo(`#/edit?id=${quizToEdit.id}`);
   },
   onPlayQuiz: (quizToPlay) => {
-    startQuiz(quizToPlay, () => showView(viewResult));
-    showView(viewPlay);
+    navigateTo(`#/play?id=${quizToPlay.id}`);
   },
 });
 
 initEditor({
-  onSaved: (updatedQuizzes) => {
-    renderQuizzes(updatedQuizzes);
-    showView(viewHome);
+  onSaved: () => {
+    navigateTo('#/');
   },
 });
 
@@ -117,7 +104,48 @@ initPlay({
 });
 
 // ==========================================
-// Початковий запуск головної сторінки
+// Налаштування SPA
 // ==========================================
-renderQuizzes(getQuizzes());
-showView(viewHome);
+initRouter(({ route, quizId }) => {
+  if (route === '#/create') {
+    setupCreateEditor();
+    showView(viewEditor);
+    return;
+  }
+
+  if (route === '#/edit' && quizId) {
+    const quizToEdit = getQuizzes().find((quiz) => quiz.id === quizId);
+    if (!quizToEdit) {
+      navigateTo('#/');
+      return;
+    }
+
+    setupEditEditor(quizToEdit);
+    showView(viewEditor);
+    return;
+  }
+
+  if (route === '#/play' && quizId) {
+    const quizToPlay = getQuizzes().find((quiz) => quiz.id === quizId);
+    if (!quizToPlay) {
+      navigateTo('#/');
+      return;
+    }
+
+    isResultReady = false;
+    startQuiz(quizToPlay, () => {
+      isResultReady = true;
+      navigateTo('#/result');
+    });
+    showView(viewPlay);
+    return;
+  }
+
+  if (route === '#/result' && isResultReady) {
+    showView(viewResult);
+    return;
+  }
+
+  renderQuizzes(getQuizzes());
+  showView(viewHome);
+});
