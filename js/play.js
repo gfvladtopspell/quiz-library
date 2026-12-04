@@ -12,11 +12,13 @@ const btnNextQuestion = document.getElementById('btn-next-question');
 const btnRestartQuiz = document.getElementById('btn-restart-quiz');
 const resultQuizName = document.getElementById('result-quiz-name');
 const resultScore = document.getElementById('result-score');
+const resultReviewList = document.getElementById('result-review-list');
 
 let currentQuiz = null;
 let currentQuestionIndex = 0;
 let selectedOptionIndex = null;
 let score = 0;
+let userAnswers = [];
 let onQuizFinish = null;
 
 // ==========================================
@@ -27,6 +29,7 @@ export function startQuiz(quiz, onFinish) {
   currentQuestionIndex = 0;
   selectedOptionIndex = null;
   score = 0;
+  userAnswers = [];
   if (onFinish) {
     onQuizFinish = onFinish;
   }
@@ -86,11 +89,40 @@ function renderCurrentQuestion() {
 }
 
 // ==========================================
+// Відмальовування розбору відповідей
+// ==========================================
+function renderResultReview() {
+  resultReviewList.innerHTML = '';
+
+  for (const answer of userAnswers) {
+    const reviewItem = document.createElement('div');
+    reviewItem.className = `review-item ${answer.isCorrect ? 'is-correct' : 'is-wrong'}`;
+
+    reviewItem.innerHTML = `
+      <p class="review-question">${answer.questionText}</p>
+      <span class="review-label">Ваша відповідь:</span>
+      <div class="review-answer-value">${answer.userAnswerText}</div>
+      ${
+        !answer.isCorrect
+          ? `
+        <span class="review-label">Правильна відповідь:</span>
+        <div class="review-correct-value">${answer.correctAnswerText}</div>
+      `
+          : ''
+      }
+    `;
+
+    resultReviewList.appendChild(reviewItem);
+  }
+}
+
+// ==========================================
 // Показ результату квізу
 // ==========================================
 function showQuizResult() {
   resultQuizName.textContent = currentQuiz.title;
   resultScore.textContent = `${score} / ${currentQuiz.questions.length}`;
+  renderResultReview();
 
   if (onQuizFinish) {
     onQuizFinish();
@@ -108,9 +140,21 @@ export function initPlay({ onRestart }) {
     if (selectedOptionIndex === null) return;
 
     const currentQuestion = currentQuiz.questions[currentQuestionIndex];
-    if (selectedOptionIndex === currentQuestion.correctIndex) {
+    const isCorrect = selectedOptionIndex === currentQuestion.correctIndex;
+
+    if (isCorrect) {
       score++;
     }
+
+    // ==========================================
+    // Зберігаємо дані відповіді для розбору відповідей
+    // ==========================================
+    userAnswers.push({
+      questionText: currentQuestion.text,
+      userAnswerText: currentQuestion.options[selectedOptionIndex],
+      correctAnswerText: currentQuestion.options[currentQuestion.correctIndex],
+      isCorrect: isCorrect,
+    });
 
     currentQuestionIndex++;
 

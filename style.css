@@ -707,7 +707,7 @@ body {
 9. ЕКРАН РЕЗУЛЬТАТУ
    ========================================================= */
 .result-card {
-    max-width: 500px;
+    max-width: 620px;
     margin: 40px auto;
     background-color: var(--bg-surface);
     border: 2px solid var(--border-color);
@@ -752,6 +752,62 @@ body {
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+.result-review-list {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+}
+
+.review-item {
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 2px solid transparent;
+}
+
+.review-item.is-correct {
+    background-color: rgba(13, 148, 136, 0.12);
+    border-color: var(--success);
+}
+
+.review-item.is-wrong {
+    background-color: rgba(225, 29, 72, 0.12);
+    border-color: var(--danger);
+}
+
+.review-question {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.review-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 8px;
+    margin-bottom: 4px;
+}
+
+.review-answer-value {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+}
+
+.review-correct-value {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: rgba(13, 148, 136, 0.2);
+    border: 1px solid var(--success);
 }
 
 @media (max-width: 640px) {
