@@ -37,7 +37,7 @@ const START_QUIZ = {
 // ==========================================
 // Збереження масиву квізів до localstorage
 // ==========================================
-function saveQuizzes(quizzesArray) {
+export function saveQuizzes(quizzesArray) {
   const jsonString = JSON.stringify(quizzesArray);
   localStorage.setItem(QUIZZES_KEY, jsonString);
 }
@@ -45,7 +45,7 @@ function saveQuizzes(quizzesArray) {
 // ==========================================
 // Отримання списку квізів із localstorage
 // ==========================================
-function getQuizzes() {
+export function getQuizzes() {
   const raw = localStorage.getItem(QUIZZES_KEY);
 
   if (!raw) {
@@ -59,13 +59,13 @@ function getQuizzes() {
 // ==========================================
 // Збереження теми до localstorage
 // ==========================================
-function saveTheme(theme) {
+export function saveTheme(theme) {
   localStorage.setItem(THEME_KEY, theme);
 }
 
 // ==========================================
 // Отримання теми із localstorage
 // ==========================================
-function getSavedTheme() {
+export function getSavedTheme() {
   return localStorage.getItem(THEME_KEY) || 'light';
 }
