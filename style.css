@@ -693,65 +693,6 @@ body {
     border-color: var(--primary-dark);
 }
 
-.answer-tile {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 18px 20px;
-    border-radius: 16px;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 17px;
-    cursor: pointer;
-    border-bottom: 5px solid rgba(0, 0, 0, 0.25);
-    transition: transform 0.15s, filter 0.15s;
-}
-
-.answer-tile:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.06);
-}
-
-.answer-tile input[type="radio"] {
-    width: 20px;
-    height: 20px;
-    accent-color: #ffffff;
-    cursor: pointer;
-}
-
-.answer-tile:has(input:checked) {
-    outline: 4px solid var(--text-main);
-    transform: scale(1.02);
-}
-
-/* Статичні кольори для плиток відповідей */
-.tile-blue {
-    background-color: #0284c7;
-}
-
-.tile-pink {
-    background-color: #e11d48;
-}
-
-.tile-amber {
-    background-color: #d97706;
-}
-
-.tile-emerald {
-    background-color: #059669;
-}
-
-.tile-letter {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.22);
-    font-size: 15px;
-}
-
 .play-footer {
     display: flex;
     justify-content: flex-end;
@@ -828,10 +769,4 @@ body {
 
 .btn-danger:hover {
     filter: brightness(1.08);
-}
-
-.editor-left-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
 }

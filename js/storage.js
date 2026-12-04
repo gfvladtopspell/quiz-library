@@ -3,8 +3,8 @@
 // ==========================================
 // Ключі
 // ==========================================
-const QUIZZES_KEY = 'quizspark_quizzes';
-const THEME_KEY = 'quizspark_theme';
+const QUIZZES_KEY = 'quizlibrary_quizzes';
+const THEME_KEY = 'quizlibrary_theme';
 
 // ==========================================
 // Стартовий квіз
