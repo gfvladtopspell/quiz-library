@@ -5,6 +5,7 @@ import { renderQuizzes, initHome } from './home.js';
 import { setupCreateEditor, setupEditEditor, initEditor } from './editor.js';
 import { startQuiz, initPlay } from './play.js';
 import { navigateTo, initRouter } from './router.js';
+import { renderHistory, initHistory } from './history.js';
 
 // ==========================================
 // Views constants from DOM
@@ -14,6 +15,7 @@ const viewEditor = document.getElementById('view-editor');
 const viewPlay = document.getElementById('view-play');
 const viewResult = document.getElementById('view-result');
 const viewSections = document.querySelectorAll('.view-section');
+const viewHistory = document.getElementById('view-history');
 
 // ==========================================
 // Buttons constants from DOM
@@ -23,6 +25,8 @@ const btnLogo = document.getElementById('logo-btn');
 const btnBackHomeFromEditor = document.getElementById('btn-back-home');
 const btnQuitQuiz = document.getElementById('btn-quit-quiz');
 const btnBackHomeFromResult = document.getElementById('btn-result-home');
+const btnHistory = document.getElementById('btn-go-history');
+const btnBackHomeFromHistory = document.getElementById('btn-history-home');
 
 let isResultReady = false;
 
@@ -63,6 +67,10 @@ btnCreateQuiz.addEventListener('click', () => {
   navigateTo('#/create');
 });
 
+btnHistory.addEventListener('click', () => {
+  navigateTo('#/history');
+});
+
 btnLogo.addEventListener('click', () => {
   navigateTo('#/');
 });
@@ -76,6 +84,10 @@ btnQuitQuiz.addEventListener('click', () => {
 });
 
 btnBackHomeFromResult.addEventListener('click', () => {
+  navigateTo('#/');
+});
+
+btnBackHomeFromHistory.addEventListener('click', () => {
   navigateTo('#/');
 });
 
@@ -102,6 +114,8 @@ initPlay({
     showView(viewPlay);
   },
 });
+
+initHistory();
 
 // ==========================================
 // Налаштування SPA
@@ -143,6 +157,12 @@ initRouter(({ route, quizId }) => {
 
   if (route === '#/result' && isResultReady) {
     showView(viewResult);
+    return;
+  }
+
+  if (route === '#/history') {
+    renderHistory();
+    showView(viewHistory);
     return;
   }
 

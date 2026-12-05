@@ -831,3 +831,63 @@ body {
 .btn-danger:hover {
     filter: brightness(1.08);
 }
+
+/* =========================================================
+10. ЕКРАН ІСТОРІЇ ПРОХОДЖЕНЬ
+   ========================================================= */
+.btn-icon-only {
+    padding: 10px 12px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.history-header .editor-header {
+    margin-bottom: 0;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.history-item {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-color);
+    border-radius: 18px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: var(--card-shadow);
+}
+
+.history-quiz-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.history-date {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.history-score-badge {
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 12px;
+}

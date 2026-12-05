@@ -79,6 +79,32 @@
             </span>
           </div>
 
+          <!-- Кнопка історії проходжень -->
+          <button
+            type="button"
+            class="btn btn-secondary btn-icon-only"
+            id="btn-go-history"
+            title="Історія проходжень"
+            aria-label="Історія проходжень"
+          >
+            <!-- Flowbite Icons: clipboard-list -->
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-3 5h3m-6 0h.01M12 16h3m-6 0h.01M10 3v4h4V3h-4Z"
+              />
+            </svg>
+          </button>
+
           <button type="button" class="btn btn-primary" id="btn-go-create">
             Створити квіз
           </button>
@@ -339,6 +365,26 @@
           <!-- Розбір відповідей -->
           <div class="result-review-list" id="result-review-list"></div>
         </div>
+      </section>
+
+      <!-- =========================================================
+         ЕКРАН 5: ІСТОРІЯ ПРОХОДЖЕНЬ
+         ========================================================= -->
+      <section id="view-history" class="view-section hidden">
+        <div class="history-header">
+          <div class="editor-header">
+            <button type="button" class="btn btn-ghost" id="btn-history-home">
+              ← Головна
+            </button>
+            <h2>Історія проходжень</h2>
+          </div>
+
+          <button type="button" class="btn btn-danger" id="btn-clear-history">
+            Очистити історію
+          </button>
+        </div>
+
+        <div class="history-list" id="history-list"></div>
       </section>
     </main>
 

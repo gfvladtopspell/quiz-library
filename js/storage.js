@@ -5,6 +5,7 @@
 // ==========================================
 const QUIZZES_KEY = 'quizlibrary_quizzes';
 const THEME_KEY = 'quizlibrary_theme';
+const HISTORY_KEY = 'quizlibrary_history';
 
 // ==========================================
 // Стартовий квіз
@@ -68,4 +69,28 @@ export function saveTheme(theme) {
 // ==========================================
 export function getSavedTheme() {
   return localStorage.getItem(THEME_KEY) || 'light';
+}
+
+// ==========================================
+// Отримання історії проходжень із localStorage
+// ==========================================
+export function getHistory() {
+  const raw = localStorage.getItem(HISTORY_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+
+// ==========================================
+// Збереження нового запису в історію проходжень
+// ==========================================
+export function saveHistoryItem(historyItem) {
+  const currentHistory = getHistory();
+  currentHistory.unshift(historyItem);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(currentHistory));
+}
+
+// ==========================================
+// Очищення історії проходжень
+// ==========================================
+export function clearHistory() {
+  localStorage.removeItem(HISTORY_KEY);
 }

@@ -1,5 +1,7 @@
 'use strict';
 
+import { saveHistoryItem } from './storage.js';
+
 // ==========================================
 // Play quiz constants from DOM
 // ==========================================
@@ -120,9 +122,31 @@ function renderResultReview() {
 // Показ результату квізу
 // ==========================================
 function showQuizResult() {
+  const totalQuestions = currentQuiz.questions.length;
+  const percentage = Math.round((score / totalQuestions) * 100);
+  const completedAt = new Date().toLocaleString('uk-UA', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
   resultQuizName.textContent = currentQuiz.title;
-  resultScore.textContent = `${score} / ${currentQuiz.questions.length}`;
+  resultScore.textContent = `${score} / ${totalQuestions}`;
   renderResultReview();
+
+  // ==========================================
+  // Зберігаємо проходження в історію localStorage
+  // ==========================================
+  saveHistoryItem({
+    id: 'history-' + Date.now(),
+    quizTitle: currentQuiz.title,
+    score: score,
+    total: totalQuestions,
+    percentage: percentage,
+    date: completedAt,
+  });
 
   if (onQuizFinish) {
     onQuizFinish();
