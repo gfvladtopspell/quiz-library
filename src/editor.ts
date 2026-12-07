@@ -1,29 +1,33 @@
-'use strict';
-
-import { getQuizzes, saveQuizzes } from './storage.js';
+import { Quiz, Question } from './types';
+import { getQuizzes, saveQuizzes } from './storage';
+import { escapeHTML } from './utils';
 
 // ==========================================
 // Constants for quiz editor
 // ==========================================
-const editorHeading = document.getElementById('editor-heading');
-const quizEditorForm = document.getElementById('quiz-editor-form');
-const quizTitleInput = document.getElementById('quiz-title-input');
-const quizDescInput = document.getElementById('quiz-desc-input');
-const quizImageInput = document.getElementById('quiz-image-input');
-const questionsContainer = document.getElementById('questions-container');
-const btnAddQuestion = document.getElementById('btn-add-question');
+const editorHeading = document.getElementById('editor-heading') as HTMLElement;
+const quizEditorForm = document.getElementById('quiz-editor-form') as HTMLFormElement;
+const quizTitleInput = document.getElementById('quiz-title-input') as HTMLInputElement;
+const quizDescInput = document.getElementById('quiz-desc-input') as HTMLTextAreaElement;
+const quizImageInput = document.getElementById('quiz-image-input') as HTMLInputElement;
+const questionsContainer = document.getElementById('questions-container') as HTMLElement;
+const btnAddQuestion = document.getElementById('btn-add-question') as HTMLButtonElement;
 
-let editingQuizId = null;
+let editingQuizId: string | null = null;
+
+interface EditorCallbacks {
+  onSaved: (quizzes: Quiz[]) => void;
+}
 
 // ==========================================
 // Функція створення одного блоку питання в DOM
 // ==========================================
-function addQuestionBlock(questionData = null) {
+function addQuestionBlock(questionData: Question | null = null): void {
   const questionIndex = questionsContainer.children.length;
   const questionBlock = document.createElement('div');
   questionBlock.className = 'panel-box question-block';
 
-  const questionText = questionData ? questionData.text : '';
+  const questionText = questionData ? escapeHTML(questionData.text) : '';
   const options = questionData ? questionData.options : ['', '', '', ''];
   const correctIndex = questionData ? questionData.correctIndex : 0;
 
@@ -43,7 +47,7 @@ function addQuestionBlock(questionData = null) {
       ${[0, 1, 2, 3].map((optIdx) => `
         <div class="option-edit-row">
           <input type="radio" name="correct-${questionIndex}" value="${optIdx}" ${correctIndex === optIdx ? 'checked' : ''}>
-          <input type="text" class="option-text-input" placeholder="Варіант ${optIdx + 1}" value="${options[optIdx] || ''}" required>
+          <input type="text" class="option-text-input" placeholder="Варіант ${optIdx + 1}" value="${escapeHTML(options[optIdx] || '')}" required>
         </div>
       `).join('')}
     </div>
@@ -55,7 +59,7 @@ function addQuestionBlock(questionData = null) {
 // ==========================================
 // Відкриття редактора для створення нового квізу
 // ==========================================
-export function setupCreateEditor() {
+export function setupCreateEditor(): void {
   editingQuizId = null;
   quizEditorForm.reset();
   questionsContainer.innerHTML = '';
@@ -66,7 +70,7 @@ export function setupCreateEditor() {
 // ==========================================
 // Відкриття редактора для редагування квізу
 // ==========================================
-export function setupEditEditor(quizToEdit) {
+export function setupEditEditor(quizToEdit: Quiz): void {
   editingQuizId = quizToEdit.id;
   editorHeading.textContent = 'Редагувати квіз';
 
@@ -83,7 +87,7 @@ export function setupEditEditor(quizToEdit) {
 // ==========================================
 // Ініціалізація подій конструктора
 // ==========================================
-export function initEditor({ onSaved }) {
+export function initEditor({ onSaved }: EditorCallbacks): void {
   // ==========================================
   // Add new question block
   // ==========================================
@@ -94,21 +98,25 @@ export function initEditor({ onSaved }) {
   // ==========================================
   // Delete question block
   // ==========================================
-  questionsContainer.addEventListener('click', (event) => {
-    const removeBtn = event.target.closest('.btn-remove-question');
+  questionsContainer.addEventListener('click', (event: MouseEvent) => {
+    const target = event.target as HTMLElement | null;
+    const removeBtn = target?.closest('.btn-remove-question');
     if (!removeBtn) return;
 
     // ==========================================
     // Залишаємо мінімум 1 питання
     // ==========================================
     if (questionsContainer.children.length > 1) {
-      removeBtn.closest('.question-block').remove();
+      removeBtn.closest('.question-block')?.remove();
 
       // ==========================================
       // Оновлюємо номери питань, якщо було видалено не по порядку
       // ==========================================
       Array.from(questionsContainer.children).forEach((block, idx) => {
-        block.querySelector('.question-number').textContent = `Питання #${idx + 1}`;
+        const numberEl = block.querySelector('.question-number');
+        if (numberEl) {
+          numberEl.textContent = `Питання #${idx + 1}`;
+        }
       });
     }
   });
@@ -116,28 +124,34 @@ export function initEditor({ onSaved }) {
   // ==========================================
   // Save quiz to localStorage
   // ==========================================
-  quizEditorForm.addEventListener('submit', (event) => {
+  quizEditorForm.addEventListener('submit', (event: SubmitEvent) => {
     // ==========================================
     // Зупиняємо перезавантаження сторінки браузером
     // ==========================================
     event.preventDefault();
 
+    const title = quizTitleInput.value.trim();
+    if (!title) return;
+
     // ==========================================
     // Збираємо питання та варіанти відповідей з усіх блоків у конструкторі
     // ==========================================
-    const questions = [];
+    const questions: Question[] = [];
     const questionBlocks = questionsContainer.querySelectorAll('.question-block');
 
     for (const block of questionBlocks) {
-      const questionText = block.querySelector('.question-text-input').value.trim();
+      const questionInput = block.querySelector('.question-text-input') as HTMLInputElement;
+      const questionText = questionInput.value.trim();
       const optionRows = block.querySelectorAll('.option-edit-row');
 
-      const options = [];
+      const options: string[] = [];
       let correctIndex = 0;
 
       optionRows.forEach((row, index) => {
-        const optionText = row.querySelector('.option-text-input').value.trim();
-        const isChecked = row.querySelector('input[type="radio"]').checked;
+        const optionInput = row.querySelector('.option-text-input') as HTMLInputElement;
+        const radioInput = row.querySelector('input[type="radio"]') as HTMLInputElement;
+        const optionText = optionInput.value.trim();
+        const isChecked = radioInput.checked;
 
         options.push(optionText);
         if (isChecked) {
@@ -155,9 +169,9 @@ export function initEditor({ onSaved }) {
     // ==========================================
     // Формуємо об'єкт квізу (зберігаємо старий id при редагуванні або генеруємо новий)
     // ==========================================
-    const quizData = {
+    const quizData: Quiz = {
       id: editingQuizId ? editingQuizId : 'quiz-' + Date.now(),
-      title: quizTitleInput.value.trim(),
+      title: title,
       description: quizDescInput.value.trim() || 'Опис відсутній',
       image: quizImageInput.value.trim() || './assets/images/card-image.png',
       questions: questions,
