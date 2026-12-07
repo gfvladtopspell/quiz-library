@@ -1,20 +1,27 @@
-'use strict';
-
-import { getQuizzes, saveQuizzes } from './storage.js';
+import { Quiz } from './types';
+import { getQuizzes, saveQuizzes } from './storage';
+import { escapeHTML } from './utils';
 
 // ==========================================
 // DOM elements constants
 // ==========================================
-const quizListContainer = document.getElementById('quiz-list');
-const quizzesCount = document.getElementById('quizzes-count');
-const searchInput = document.getElementById('search-quiz-input');
+const quizListContainer = document.getElementById('quiz-list') as HTMLElement;
+const quizzesCount = document.getElementById('quizzes-count') as HTMLElement;
+const searchInput = document.getElementById('search-quiz-input') as HTMLInputElement;
+
+const DEFAULT_COVER = './assets/images/card-image.png';
+
+interface HomeCallbacks {
+  onEditQuiz: (quiz: Quiz) => void;
+  onPlayQuiz: (quiz: Quiz) => void;
+}
 
 // ==========================================
 // Render quiz card
 // ==========================================
-export function renderQuizzes(quizzesList) {
+export function renderQuizzes(quizzesList: Quiz[]): void {
   quizListContainer.innerHTML = '';
-  quizzesCount.textContent = quizzesList.length;
+  quizzesCount.textContent = String(quizzesList.length);
 
   // ==========================================
   // Перевірка наявності квізів у списку
@@ -34,20 +41,24 @@ export function renderQuizzes(quizzesList) {
     const card = document.createElement('article');
     card.className = 'quiz-card';
 
+    const safeTitle = escapeHTML(quiz.title);
+    const safeDesc = escapeHTML(quiz.description);
+    const safeImage = escapeHTML(quiz.image || DEFAULT_COVER);
+
     // ==========================================
     // Оформлення картки
     // ==========================================
     card.innerHTML = `
       <div class="card-cover">
-        <img src="${quiz.image}" alt="${quiz.title}">
+        <img src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='${DEFAULT_COVER}';">
         <span class="questions-badge">${quiz.questions.length} питань</span>
       </div>
       <div class="card-body">
         <div class="card-top">
           <span class="quiz-tag">Вікторина</span>
         </div>
-        <h3 class="quiz-title">${quiz.title}</h3>
-        <p class="quiz-desc">${quiz.description}</p>
+        <h3 class="quiz-title">${safeTitle}</h3>
+        <p class="quiz-desc">${safeDesc}</p>
         <div class="card-actions">
           <button type="button" class="btn btn-play" data-id="${quiz.id}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -76,7 +87,7 @@ export function renderQuizzes(quizzesList) {
 // ==========================================
 // Ініціалізація пошуку та кліків по картках
 // ==========================================
-export function initHome({ onEditQuiz, onPlayQuiz }) {
+export function initHome({ onEditQuiz, onPlayQuiz }: HomeCallbacks): void {
   // ==========================================
   // Search functionality
   // ==========================================
@@ -91,14 +102,16 @@ export function initHome({ onEditQuiz, onPlayQuiz }) {
   // ==========================================
   // Дії на картках квізу
   // ==========================================
-  quizListContainer.addEventListener('click', (event) => {
+  quizListContainer.addEventListener('click', (event: MouseEvent) => {
     // ==========================================
     // Перевірка, чи був клік по кнопці всередині картки
     // ==========================================
-    const clickedBtn = event.target.closest('button');
+    const target = event.target as HTMLElement | null;
+    const clickedBtn = target?.closest('button');
     if (!clickedBtn) return;
 
     const quizId = clickedBtn.dataset.id; // Беремо id обраного квізу
+    if (!quizId) return;
 
     // ==========================================
     // Delete quiz
