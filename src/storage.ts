@@ -1,4 +1,4 @@
-'use strict';
+import { Quiz, HistoryItem } from './types';
 
 // ==========================================
 // Ключі
@@ -7,10 +7,12 @@ const QUIZZES_KEY = 'quizlibrary_quizzes';
 const THEME_KEY = 'quizlibrary_theme';
 const HISTORY_KEY = 'quizlibrary_history';
 
+export type ThemeMode = 'light' | 'dark';
+
 // ==========================================
 // Стартовий квіз
 // ==========================================
-const START_QUIZ = {
+const START_QUIZ: Quiz = {
   id: 'demo-1',
   isDemo: true,
   title: 'Наскільки добре знаєш My Little Pony',
@@ -38,7 +40,7 @@ const START_QUIZ = {
 // ==========================================
 // Збереження масиву квізів до localstorage
 // ==========================================
-export function saveQuizzes(quizzesArray) {
+export function saveQuizzes(quizzesArray: Quiz[]): void {
   const jsonString = JSON.stringify(quizzesArray);
   localStorage.setItem(QUIZZES_KEY, jsonString);
 }
@@ -46,7 +48,7 @@ export function saveQuizzes(quizzesArray) {
 // ==========================================
 // Отримання списку квізів із localstorage
 // ==========================================
-export function getQuizzes() {
+export function getQuizzes(): Quiz[] {
   const raw = localStorage.getItem(QUIZZES_KEY);
 
   if (!raw) {
@@ -54,35 +56,53 @@ export function getQuizzes() {
     return [START_QUIZ];
   }
 
-  return JSON.parse(raw);
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed as Quiz[];
+    }
+  } catch {
+    // Якщо в localStorage потрапили пошкоджені дані, відновлюємо стартовий квіз
+  }
+
+  saveQuizzes([START_QUIZ]);
+  return [START_QUIZ];
 }
 
 // ==========================================
 // Збереження теми до localstorage
 // ==========================================
-export function saveTheme(theme) {
+export function saveTheme(theme: ThemeMode): void {
   localStorage.setItem(THEME_KEY, theme);
 }
 
 // ==========================================
 // Отримання теми із localstorage
 // ==========================================
-export function getSavedTheme() {
-  return localStorage.getItem(THEME_KEY) || 'light';
+export function getSavedTheme(): ThemeMode {
+  const saved = localStorage.getItem(THEME_KEY);
+  return saved === 'dark' ? 'dark' : 'light';
 }
 
 // ==========================================
 // Отримання історії проходжень із localStorage
 // ==========================================
-export function getHistory() {
+export function getHistory(): HistoryItem[] {
   const raw = localStorage.getItem(HISTORY_KEY);
-  return raw ? JSON.parse(raw) : [];
+  if (!raw) return [];
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as HistoryItem[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 // ==========================================
 // Збереження нового запису в історію проходжень
 // ==========================================
-export function saveHistoryItem(historyItem) {
+export function saveHistoryItem(historyItem: HistoryItem): void {
   const currentHistory = getHistory();
   currentHistory.unshift(historyItem);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(currentHistory));
@@ -91,6 +111,6 @@ export function saveHistoryItem(historyItem) {
 // ==========================================
 // Очищення історії проходжень
 // ==========================================
-export function clearHistory() {
+export function clearHistory(): void {
   localStorage.removeItem(HISTORY_KEY);
 }
