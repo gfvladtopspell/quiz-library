@@ -1,0 +1,27 @@
+{
+  "name": "quiz-library",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Інтерактивний односторінковий вебзастосунок (SPA), створений на HTML5, CSS3, TypeScript та Vite без використання сторонніх фреймворків чи серверної частини. Застосунок підтримує навігацію за хеш-маршрутами, дозволяє створювати власні вікторини, проходити їх із миттєвим детальним розбором відповідей та відстежувати історію всіх результатів у браузері.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gfvladtopspell/quiz-library.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/gfvladtopspell/quiz-library/issues"
+  },
+  "homepage": "https://github.com/gfvladtopspell/quiz-library#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
