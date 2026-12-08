@@ -1,39 +1,38 @@
-'use strict';
-
-import { getQuizzes, saveTheme, getSavedTheme } from './storage.js';
-import { renderQuizzes, initHome } from './home.js';
-import { setupCreateEditor, setupEditEditor, initEditor } from './editor.js';
-import { startQuiz, initPlay } from './play.js';
-import { navigateTo, initRouter } from './router.js';
-import { renderHistory, initHistory } from './history.js';
+import './style.css';
+import { getQuizzes, saveTheme, getSavedTheme } from './storage';
+import { renderQuizzes, initHome } from './home';
+import { setupCreateEditor, setupEditEditor, initEditor } from './editor';
+import { startQuiz, initPlay } from './play';
+import { navigateTo, initRouter } from './router';
+import { renderHistory, initHistory } from './history';
 
 // ==========================================
 // Views constants from DOM
 // ==========================================
-const viewHome = document.getElementById('view-home');
-const viewEditor = document.getElementById('view-editor');
-const viewPlay = document.getElementById('view-play');
-const viewResult = document.getElementById('view-result');
+const viewHome = document.getElementById('view-home') as HTMLElement;
+const viewEditor = document.getElementById('view-editor') as HTMLElement;
+const viewPlay = document.getElementById('view-play') as HTMLElement;
+const viewResult = document.getElementById('view-result') as HTMLElement;
 const viewSections = document.querySelectorAll('.view-section');
-const viewHistory = document.getElementById('view-history');
+const viewHistory = document.getElementById('view-history') as HTMLElement;
 
 // ==========================================
 // Buttons constants from DOM
 // ==========================================
-const btnCreateQuiz = document.getElementById('btn-go-create');
-const btnLogo = document.getElementById('logo-btn');
-const btnBackHomeFromEditor = document.getElementById('btn-back-home');
-const btnQuitQuiz = document.getElementById('btn-quit-quiz');
-const btnBackHomeFromResult = document.getElementById('btn-result-home');
-const btnHistory = document.getElementById('btn-go-history');
-const btnBackHomeFromHistory = document.getElementById('btn-history-home');
+const btnCreateQuiz = document.getElementById('btn-go-create') as HTMLButtonElement;
+const btnLogo = document.getElementById('logo-btn') as HTMLElement;
+const btnBackHomeFromEditor = document.getElementById('btn-back-home') as HTMLButtonElement;
+const btnQuitQuiz = document.getElementById('btn-quit-quiz') as HTMLButtonElement;
+const btnBackHomeFromResult = document.getElementById('btn-result-home') as HTMLButtonElement;
+const btnHistory = document.getElementById('btn-go-history') as HTMLButtonElement;
+const btnBackHomeFromHistory = document.getElementById('btn-history-home') as HTMLButtonElement;
 
 let isResultReady = false;
 
 // ==========================================
 // View switching
 // ==========================================
-function showView(targetView) {
+function showView(targetView: HTMLElement): void {
   for (const selections of viewSections) {
     selections.classList.add('hidden');
   }
@@ -43,7 +42,7 @@ function showView(targetView) {
 // ==========================================
 // Theme toggle
 // ==========================================
-const themeToggle = document.getElementById('theme-toggle');
+const themeToggle = document.getElementById('theme-toggle') as HTMLInputElement;
 
 if (getSavedTheme() === 'dark') {
   document.body.classList.add('dark-theme');
