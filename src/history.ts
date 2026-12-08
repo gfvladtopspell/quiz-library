@@ -1,17 +1,16 @@
-'use strict';
-
-import { getHistory, clearHistory } from './storage.js';
+import { getHistory, clearHistory } from './storage';
+import { escapeHTML } from './utils';
 
 // ==========================================
 // History constants from DOM
 // ==========================================
-const historyListContainer = document.getElementById('history-list');
-const btnClearHistory = document.getElementById('btn-clear-history');
+const historyListContainer = document.getElementById('history-list') as HTMLElement;
+const btnClearHistory = document.getElementById('btn-clear-history') as HTMLButtonElement;
 
 // ==========================================
 // Відмальовування списку історії проходжень
 // ==========================================
-export function renderHistory() {
+export function renderHistory(): void {
   const historyList = getHistory();
   historyListContainer.innerHTML = '';
 
@@ -30,10 +29,13 @@ export function renderHistory() {
     const row = document.createElement('article');
     row.className = 'history-item';
 
+    const safeTitle = escapeHTML(item.quizTitle);
+    const safeDate = escapeHTML(item.date);
+
     row.innerHTML = `
       <div class="history-info">
-        <h3 class="history-quiz-title">${item.quizTitle}</h3>
-        <span class="history-date">${item.date}</span>
+        <h3 class="history-quiz-title">${safeTitle}</h3>
+        <span class="history-date">${safeDate}</span>
       </div>
       <div class="history-score-badge">
         ${item.score} / ${item.total} (${item.percentage}%)
@@ -47,7 +49,7 @@ export function renderHistory() {
 // ==========================================
 // Ініціалізація кнопки очищення історії
 // ==========================================
-export function initHistory() {
+export function initHistory(): void {
   btnClearHistory.addEventListener('click', () => {
     clearHistory();
     renderHistory();
