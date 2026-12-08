@@ -1,32 +1,36 @@
-'use strict';
-
-import { saveHistoryItem } from './storage.js';
+import { Quiz, UserAnswer } from './types';
+import { saveHistoryItem } from './storage';
+import { escapeHTML } from './utils';
 
 // ==========================================
 // Play quiz constants from DOM
 // ==========================================
-const playQuizTitle = document.getElementById('play-quiz-title');
-const playProgressText = document.getElementById('play-progress-text');
-const playProgressFill = document.getElementById('play-progress-fill');
-const playQuestionText = document.getElementById('play-question-text');
-const playOptionsContainer = document.getElementById('play-options-container');
-const btnNextQuestion = document.getElementById('btn-next-question');
-const btnRestartQuiz = document.getElementById('btn-restart-quiz');
-const resultQuizName = document.getElementById('result-quiz-name');
-const resultScore = document.getElementById('result-score');
-const resultReviewList = document.getElementById('result-review-list');
+const playQuizTitle = document.getElementById('play-quiz-title') as HTMLElement;
+const playProgressText = document.getElementById('play-progress-text') as HTMLElement;
+const playProgressFill = document.getElementById('play-progress-fill') as HTMLElement;
+const playQuestionText = document.getElementById('play-question-text') as HTMLElement;
+const playOptionsContainer = document.getElementById('play-options-container') as HTMLElement;
+const btnNextQuestion = document.getElementById('btn-next-question') as HTMLButtonElement;
+const btnRestartQuiz = document.getElementById('btn-restart-quiz') as HTMLButtonElement;
+const resultQuizName = document.getElementById('result-quiz-name') as HTMLElement;
+const resultScore = document.getElementById('result-score') as HTMLElement;
+const resultReviewList = document.getElementById('result-review-list') as HTMLElement;
 
-let currentQuiz = null;
+let currentQuiz: Quiz | null = null;
 let currentQuestionIndex = 0;
-let selectedOptionIndex = null;
+let selectedOptionIndex: number | null = null;
 let score = 0;
-let userAnswers = [];
-let onQuizFinish = null;
+let userAnswers: UserAnswer[] = [];
+let onQuizFinish: (() => void) | null = null;
+
+interface PlayCallbacks {
+  onRestart: () => void;
+}
 
 // ==========================================
 // Quiz start
 // ==========================================
-export function startQuiz(quiz, onFinish) {
+export function startQuiz(quiz: Quiz, onFinish?: () => void): void {
   currentQuiz = quiz;
   currentQuestionIndex = 0;
   selectedOptionIndex = null;
@@ -43,7 +47,9 @@ export function startQuiz(quiz, onFinish) {
 // ==========================================
 // Відмальовування поточного питання
 // ==========================================
-function renderCurrentQuestion() {
+function renderCurrentQuestion(): void {
+  if (!currentQuiz) return;
+
   const question = currentQuiz.questions[currentQuestionIndex];
   const totalQuestions = currentQuiz.questions.length;
   selectedOptionIndex = null;
@@ -93,22 +99,26 @@ function renderCurrentQuestion() {
 // ==========================================
 // Відмальовування розбору відповідей
 // ==========================================
-function renderResultReview() {
+function renderResultReview(): void {
   resultReviewList.innerHTML = '';
 
   for (const answer of userAnswers) {
     const reviewItem = document.createElement('div');
     reviewItem.className = `review-item ${answer.isCorrect ? 'is-correct' : 'is-wrong'}`;
 
+    const safeQuestion = escapeHTML(answer.questionText);
+    const safeUserAnswer = escapeHTML(answer.userAnswerText);
+    const safeCorrectAnswer = escapeHTML(answer.correctAnswerText);
+
     reviewItem.innerHTML = `
-      <p class="review-question">${answer.questionText}</p>
+      <p class="review-question">${safeQuestion}</p>
       <span class="review-label">Ваша відповідь:</span>
-      <div class="review-answer-value">${answer.userAnswerText}</div>
+      <div class="review-answer-value">${safeUserAnswer}</div>
       ${
         !answer.isCorrect
           ? `
         <span class="review-label">Правильна відповідь:</span>
-        <div class="review-correct-value">${answer.correctAnswerText}</div>
+        <div class="review-correct-value">${safeCorrectAnswer}</div>
       `
           : ''
       }
@@ -121,7 +131,9 @@ function renderResultReview() {
 // ==========================================
 // Показ результату квізу
 // ==========================================
-function showQuizResult() {
+function showQuizResult(): void {
+  if (!currentQuiz) return;
+
   const totalQuestions = currentQuiz.questions.length;
   const percentage = Math.round((score / totalQuestions) * 100);
   const completedAt = new Date().toLocaleString('uk-UA', {
@@ -156,12 +168,12 @@ function showQuizResult() {
 // ==========================================
 // Ініціалізація кнопок проходження та перезапуску
 // ==========================================
-export function initPlay({ onRestart }) {
+export function initPlay({ onRestart }: PlayCallbacks): void {
   btnNextQuestion.addEventListener('click', () => {
     // ==========================================
     // Не пускаємо далі, якщо користувач не обрав жодного варіанта
     // ==========================================
-    if (selectedOptionIndex === null) return;
+    if (selectedOptionIndex === null || !currentQuiz) return;
 
     const currentQuestion = currentQuiz.questions[currentQuestionIndex];
     const isCorrect = selectedOptionIndex === currentQuestion.correctIndex;
